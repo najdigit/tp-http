@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <title>Corrigé TP HTTP</title>
+        <style>
+body { font-family: Arial; margin: 20px; }
+h1 { color: #007bff; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+td, th { border: 1px solid black; padding: 8px; }
+pre { background: #f4f4f4; padding: 10px; }
+.solution { color: green; font-weight: bold; }
+</style>
+    </head>
+
+    <body>
+
+        <h1>Corrigé - TP Protocole HTTP</h1>
+
+        <!-- TP1 -->
+        <h2>TP1 : DevTools</h2>
+
+        <h3>Réponses</h3>
+        <ul>
+            <li><b>Code de statut :</b> <span class="solution">200
+                    OK</span></li>
+            <li><b>En-têtes envoyés :</b>
+                <ul>
+                    <li>Accept:
+                        text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8</li>
+                    <li>Accept-Encoding: gzip, deflate, br, zstd</li>
+                    <li>Accept-Language:
+                        fr,fr-FR;q=0.9,en-US;q=0.8,en;q=0.7</li>
+                    <li>Connection: keep-alive</li>
+                    <li>Host: httpbin.org</li>
+                    <li>Priority: u=0, i</li>
+                    <li>Sec-Fetch-Dest: document</li>
+                    <li>Sec-Fetch-Mode: navigate</li>
+                    <li>Sec-Fetch-Site: none</li>
+                    <li>Sec-Fetch-User: ?1</li>
+                    <li>TE: trailers</li>
+                    <li>Upgrade-Insecure-Requests: 1</li>
+                    <li>User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64;
+                        rv:150.0) Gecko/20100101 Firefox/150.0</li>
+                </ul>
+            </li>
+            <li><b>Content-Type :</b> <span
+                    class="solution">application/json</span></li>
+        </ul>
+
+        <h3>Tableau</h3>
+        <table>
+            <tr>
+                <th>URL</th><th>Méthode</th><th>Code</th><th>Content-Type</th>
+            </tr>
+            <tr>
+                <td>httpbin.org/get</td>
+                <td class="solution">GET</td>
+                <td class="solution">200</td>
+                <td class="solution">application/json</td>
+            </tr>
+            <tr>
+                <td>httpbin.org/post</td>
+                <td class="solution">POST</td>
+                <td class="solution">200</td>
+                <td class="solution">application/json</td>
+            </tr>
+            <tr>
+                <td>httpbin.org/status/201</td>
+                <td class="solution">GET</td>
+                <td class="solution">201</td>
+                <td class="solution">text/html</td>
+            </tr>
+        </table>
+
+        <!-- TP2 -->
+        <h2>TP2 : cURL</h2>
+
+        <p><b>Différence :</b></p>
+        <ul>
+            <li><span class="solution">-i → headers de réponse</span></li>
+            <li><span class="solution">-v → debug complet</span></li>
+        </ul>
+
+        <h3>Commande demandée</h3>
+        <pre>
+curl -X POST https://httpbin.org/post \
+-H "Content-Type: application/json" \
+-H "X-Custom-Header: MonHeader" \
+-d '{"action":"test","value":42}' \
+-i
+</pre>
+
+        <!-- TP3 -->
+        <h2>TP3 : JavaScript</h2>
+
+        <h3>fetchWithRetry</h3>
+        <pre>
+async function fetchWithRetry(url, options = {}, maxRetries = 3) {
+  for (let i = 0; i <= maxRetries; i++) {
+    try {
+      const response = await fetch(url, options);
+
+      if (response.ok) return response;
+
+      if (response.status >= 500 && i < maxRetries) {
+        await new Promise(r => setTimeout(r, 1000));
+        continue;
+      }
+
+      throw new Error("HTTP " + response.status);
+    } catch (e) {
+      if (i === maxRetries) throw e;
+    }
+  }
+}
+</pre>
+
+        <!-- TP4 -->
+        <h2>TP4 : Headers sécurité</h2>
+
+        <table>
+            <tr>
+                <th>Site</th><th>HSTS</th><th>X-Frame</th><th>CSP</th><th>Note</th>
+            </tr>
+            <tr>
+                <td>github.com</td>
+                <td class="solution">Oui</td>
+                <td class="solution">SAMEORIGIN</td>
+                <td class="solution">Oui</td>
+                <td class="solution">A</td>
+            </tr>
+            <tr>
+                <td>google.com</td>
+                <td class="solution">Oui</td>
+                <td class="solution">SAMEORIGIN</td>
+                <td class="solution">Oui</td>
+                <td class="solution">A</td>
+            </tr>
+            <tr>
+                <td>example.com</td>
+                <td class="solution">Non</td>
+                <td class="solution">Non</td>
+                <td class="solution">Non</td>
+                <td class="solution">C</td>
+            </tr>
+        </table>
+
+        <!-- TP5 -->
+        <h2>TP5 : Cache HTTP</h2>
+
+        <h3>Réponses</h3>
+
+        <p><b>Image :</b></p>
+        <pre>Cache-Control: max-age=31536000</pre>
+
+        <p><b>CSS / JS :</b></p>
+        <pre>Cache-Control: max-age=86400</pre>
+
+        <p><b>HTML :</b></p>
+        <pre>Cache-Control: no-cache</pre>
+
+        <!-- Exercice -->
+        <h2>Exercice : Client HTTP</h2>
+        <a href="http://tp-exercice1http-me-najdi.enset.ma/"
+            target="_blank">HTTP Client
+            Minimaliste</a>
+
+        <!-- Théorie -->
+        <h2>Questions théoriques</h2>
+
+        <div class="question">
+            <h2>1. Différence entre no-cache et no-store</h2>
+            <div class="answer">
+                <p><strong>no-cache :</strong> Le navigateur peut stocker la
+                    ressource mais doit vérifier avec le serveur avant de
+                    l'utiliser.</p>
+                <p><strong>no-store :</strong> Le navigateur ne doit rien
+                    stocker, ni en mémoire ni sur disque.</p>
+            </div>
+        </div>
+
+        <div class="question">
+            <h2>2. Pourquoi POST n'est pas idempotent ?</h2>
+            <div class="answer">
+                <p>Une requête est idempotente si la répéter donne le même
+                    résultat.</p>
+                <p>POST n'est pas idempotent car chaque requête peut modifier
+                    l'état du serveur de manière différente.</p>
+                <p>Exemple : envoyer deux fois une requête POST pour créer un
+                    utilisateur crée deux utilisateurs.</p>
+            </div>
+        </div>
+
+        <div class="question">
+            <h2>3. Que se passe-t-il si le serveur renvoie un code 301 ?</h2>
+            <div class="answer">
+                <p>Le code 301 indique une redirection permanente.</p>
+                <ul>
+                    <li>Le navigateur redirige vers une nouvelle URL</li>
+                    <li>La redirection est mémorisée (mise en cache)</li>
+                    <li>Les futures requêtes vont directement vers la nouvelle
+                        URL</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question">
+            <h2>4. À quoi sert le header Origin ?</h2>
+            <div class="answer">
+                <p>Le header Origin indique la source d'une requête (le site
+                    d'origine).</p>
+                <p>Il est utilisé principalement pour la sécurité, notamment
+                    dans les mécanismes CORS.</p>
+            </div>
+        </div>
+
+        <div class="question">
+            <h2>5. Pourquoi utiliser HttpOnly sur les cookies de session ?</h2>
+            <div class="answer">
+                <p>Le flag HttpOnly empêche l'accès au cookie via
+                    JavaScript.</p>
+                <p>Il protège contre les attaques XSS en empêchant le vol des
+                    cookies de session.</p>
+            </div>
+        </div>
+
+    </body>
+</html>
